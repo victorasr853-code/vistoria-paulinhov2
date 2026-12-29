@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vistoria — Lava Rápido O Paulinho</title>
   <meta name="theme-color" content="#0f2b46" />
+  <link rel="manifest" href="manifest.json" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
@@ -826,6 +827,7 @@
     }
 
     document.getElementById('v-data').value = hojeISO();
+    <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>.
   </script>
 </body>
 </html>
