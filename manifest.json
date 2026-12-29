@@ -1,1 +1,20 @@
-{"name":"Vistoria - Lava Rápido O Paulinho","short_name":"Vistoria","start_url":"./","display":"standalone","background_color":"#0f2b46","theme_color":"#0f2b46","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Vistoria - Lava Rápido O Paulinho",
+  "short_name": "Vistoria",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f2b46",
+  "theme_color": "#0f2b46",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
