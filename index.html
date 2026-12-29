@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vistoria — Lava Rápido O Paulinho</title>
+  <meta name="theme-color" content="#0f2b46" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f2b46;
+      --primary-light: #1e4976;
+      --accent: #0284c7;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --bad: #dc2626;
+      --bad-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      line-height: 1.4;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(15, 43, 70, 0.25);
+    }
+    header h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; }
+    header p { font-size: 11.5px; opacity: 0.9; margin-top: 2px; }
+
+    main { max-width: 720px; margin: 14px auto; padding: 0 12px; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--bg);
+    }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .btn-clear {
+      border: none;
+      background: #e0f2fe;
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 460px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .check-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .check-item.has-alert {
+      border-color: var(--bad);
+      background: #fef2f2;
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .item-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .badge {
+      display: none;
+      background: var(--bad);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .check-item.has-alert .badge { display: inline-block; }
+
+    .q-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .q-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .toggles { display: flex; gap: 6px; }
+    .t-btn {
+      min-width: 64px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .t-btn.sel-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .t-btn.sel-bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+
+    .obs-input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #f8fafc;
+      margin-top: 2px;
+    }
+
+    .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .photo-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px dashed var(--accent);
+      background: #f0f9ff;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
+    .photo-card { position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+    .photo-card img { width: 100%; height: 115px; object-fit: cover; display: block; }
+    .photo-del {
+      position: absolute; top: 6px; right: 6px;
+      width: 26px; height: 26px; border-radius: 50%;
+      border: none; background: rgba(220, 38, 38, 0.92); color: #fff; font-weight: 800;
+      cursor: pointer;
+    }
+    .photo-card input {
+      width: 100%; border: none; border-top: 1px solid var(--border);
+      padding: 7px 8px; font-size: 12px;
+    }
+    .empty { text-align: center; font-size: 13px; color: var(--muted); padding: 10px 0; }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 12px;
+      z-index: 50;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .btn-main {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: block;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+    }
+    .btn-main:disabled { opacity: 0.65; }
+
+    .toast {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 30px;
+      font-size: 13px; font-weight: 700; z-index: 100; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>LAVA RÁPIDO O PAULINHO</h1>
+    <p>Lavagem em Geral e Higienização • Lista de Recebimento</p>
+  </header>
+
+  <main>
+    <!-- DADOS DO VEÍCULO -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Dados do Veículo</span>
+        <button type="button" class="btn-clear" onclick="limparTudo()">Limpar</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="v-cliente">Nome do Cliente</label>
+          <input type="text" id="v-cliente" placeholder="Ex: João da Silva" />
+        </div>
+        <div class="field">
+          <label for="v-responsavel">Responsável pela Limpeza</label>
+          <input type="text" id="v-responsavel" placeholder="Ex: Carlos / Paulinho" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="v-data">Data</label>
+          <input type="date" id="v-data" />
+        </div>
+        <div class="field">
+          <label for="v-tipo">Tipo de Veículo</label>
+          <input type="text" id="v-tipo" placeholder="Ex: Carro, SUV, Moto..." />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="v-placa">Placa</label>
+          <input type="text" id="v-placa" placeholder="ABC-1D23" maxlength="10" style="text-transform:uppercase;" />
+        </div>
+        <div class="field">
+          <label for="v-cor">Cor</label>
+          <input type="text" id="v-cor" placeholder="Ex: Prata, Preto, Branco..." />
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTE EXTERNA (14 itens) -->
+    <section class="card" id="sec-externa">
+      <div class="card-header">
+        <span class="card-title">Parte Externa</span>
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">PARA-BRISAS?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">VIDROS LATERAIS?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">FARÓIS?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">PNEUS?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Furado?</span><div class="toggles">
+          <button type="button" class="t-btn" data-val="SIM" data-bad="SIM" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn sel-ok" data-val="NÃO" data-bad="SIM" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">RETROVISOR?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">PARA-CHOQUE DIANTEIRO?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">CAPÔ?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">TETO?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">PORTA DIANTEIRA ESQUERDA (MOTORISTA)?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">PORTA DIANTEIRA DIREITA (PASSAGEIRO)?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">PORTA TRASEIRA ESQUERDA?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">PORTA TRASEIRA DIREITA?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">TAMPA DO PORTA-MALA?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE EXTERNA">
+        <div class="item-top"><span class="item-name">PARA-CHOQUE TRASEIRO?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+    </section>
+
+    <!-- PARTE INTERNA (10 itens) -->
+    <section class="card" id="sec-interna">
+      <div class="card-header">
+        <span class="card-title">Parte Interna</span>
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">CAPA DOS BANCOS?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">TAPETES?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <div class="q-row"><span class="q-label">Falta algum?</span><div class="toggles">
+          <button type="button" class="t-btn" data-val="SIM" data-bad="SIM" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn sel-ok" data-val="NÃO" data-bad="SIM" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">CARPETE DO CARRO?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">TAMPÃO DO PNEU DE ESTEPE?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">PNEU DE ESTEPE?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Tem?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">MACACO?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">CHAVE DE RODA</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Tem?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">TRIÂNGULO?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">TAMPÃO DO PORTA MALAS?</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+
+      <div class="check-item" data-group="PARTE INTERNA">
+        <div class="item-top"><span class="item-name">PEÇAS DE PLÁSTICO INTERNA</span><span class="badge">Avaria</span></div>
+        <div class="q-row"><span class="q-label">Íntegro?</span><div class="toggles">
+          <button type="button" class="t-btn sel-ok" data-val="SIM" data-bad="NÃO" onclick="marcar(this)">SIM</button>
+          <button type="button" class="t-btn" data-val="NÃO" data-bad="NÃO" onclick="marcar(this)">NÃO</button>
+        </div></div>
+        <input type="text" class="obs-input" placeholder="OBS:" />
+      </div>
+    </section>
+
+    <!-- FOTOS -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Fotos (<span id="photo-count">0</span>)</span>
+      </div>
+      <div class="photo-actions">
+        <label class="photo-btn">📷 Tirar Foto
+          <input type="file" accept="image/*" capture="environment" style="display:none" onchange="adicionarFotos(this.files); this.value='';" />
+        </label>
+        <label class="photo-btn">🖼️ Galeria
+          <input type="file" accept="image/*" multiple style="display:none" onchange="adicionarFotos(this.files); this.value='';" />
+        </label>
+      </div>
+      <div id="photo-grid" class="photo-grid"></div>
+      <p id="photo-empty" class="empty">Nenhuma foto adicionada ainda.</p>
+    </section>
+  </main>
+
+  <div class="bottom-bar">
+    <button type="button" id="btn-enviar" class="btn-main" onclick="gerarPDFEEnviar()">📄 Gerar PDF e Enviar</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    var fotos = [];
+
+    function aviso(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(function() { t.className = 'toast'; }, 3000);
+    }
+
+    function hojeISO() {
+      var d = new Date();
+      var m = String(d.getMonth() + 1);
+      var day = String(d.getDate());
+      if (m.length < 2) m = '0' + m;
+      if (day.length < 2) day = '0' + day;
+      return d.getFullYear() + '-' + m + '-' + day;
+    }
+
+    function dataBR(iso) {
+      if (!iso) return '__/__/____';
+      var p = iso.split('-');
+      return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso;
+    }
+
+    function marcar(btn) {
+      var grupo = btn.parentNode;
+      var botoes = grupo.querySelectorAll('.t-btn');
+      for (var i = 0; i < botoes.length; i++) {
+        botoes[i].className = 't-btn';
+      }
+      var val = btn.getAttribute('data-val');
+      var bad = btn.getAttribute('data-bad');
+      btn.className = (val === bad) ? 't-btn sel-bad' : 't-btn sel-ok';
+
+      var card = btn.closest('.check-item');
+      if (card) {
+        var temAvaria = card.querySelector('.sel-bad') !== null;
+        card.className = temAvaria ? 'check-item has-alert' : 'check-item';
+      }
+    }
+
+    function comprimirFoto(file, callback) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var max = 1000;
+          var w = img.width;
+          var h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function adicionarFotos(files) {
+      if (!files || !files.length) return;
+      for (var i = 0; i < files.length; i++) {
+        (function(f) {
+          comprimirFoto(f, function(dataUrl) {
+            fotos.push({ data: dataUrl, legenda: '' });
+            renderFotos();
+          });
+        })(files[i]);
+      }
+    }
+
+    function renderFotos() {
+      var grid = document.getElementById('photo-grid');
+      var empty = document.getElementById('photo-empty');
+      document.getElementById('photo-count').textContent = fotos.length;
+      grid.innerHTML = '';
+      empty.style.display = fotos.length ? 'none' : 'block';
+      for (var i = 0; i < fotos.length; i++) {
+        (function(idx) {
+          var card = document.createElement('div');
+          card.className = 'photo-card';
+          var img = document.createElement('img');
+          img.src = fotos[idx].data;
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'photo-del';
+          del.textContent = '✕';
+          del.onclick = function() { fotos.splice(idx, 1); renderFotos(); };
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.placeholder = 'Legenda (ex: Risco porta)';
+          inp.value = fotos[idx].legenda;
+          inp.oninput = function() { fotos[idx].legenda = this.value; };
+          card.appendChild(img);
+          card.appendChild(del);
+          card.appendChild(inp);
+          grid.appendChild(card);
+        })(i);
+      }
+    }
+
+    function limparTudo() {
+      document.getElementById('v-cliente').value = '';
+      document.getElementById('v-responsavel').value = '';
+      document.getElementById('v-data').value = hojeISO();
+      document.getElementById('v-tipo').value = '';
+      document.getElementById('v-placa').value = '';
+      document.getElementById('v-cor').value = '';
+      var cards = document.querySelectorAll('.check-item');
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].className = 'check-item';
+        var obs = cards[i].querySelector('.obs-input');
+        if (obs) obs.value = '';
+        var botoes = cards[i].querySelectorAll('.t-btn');
+        for (var j = 0; j < botoes.length; j++) {
+          var val = botoes[j].getAttribute('data-val');
+          var bad = botoes[j].getAttribute('data-bad');
+          botoes[j].className = (val !== bad) ? 't-btn sel-ok' : 't-btn';
+        }
+      }
+      fotos = [];
+      renderFotos();
+      aviso('Formulário limpo para nova vistoria.');
+    }
+
+    function coletarChecklist() {
+      var lista = [];
+      var cards = document.querySelectorAll('.check-item');
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var grupo = c.getAttribute('data-group');
+        var nome = c.querySelector('.item-name').textContent;
+        var rows = c.querySelectorAll('.q-row');
+        var resp = [];
+        var alerta = false;
+        for (var j = 0; j < rows.length; j++) {
+          var q = rows[j].querySelector('.q-label').textContent;
+          var sel = rows[j].querySelector('.sel-ok, .sel-bad');
+          var v = sel ? sel.getAttribute('data-val') : '';
+          if (sel && sel.className.indexOf('sel-bad') >= 0) alerta = true;
+          resp.push(q + ' ' + v);
+        }
+        var obs = c.querySelector('.obs-input').value.trim();
+        lista.push({ grupo: grupo, nome: nome, status: resp.join(' | '), obs: obs, alerta: alerta });
+      }
+      return lista;
+    }
+
+    function gerarPDFEEnviar() {
+      var btn = document.getElementById('btn-enviar');
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        aviso('Sem internet para carregar o gerador de PDF.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Gerando PDF...';
+
+      try {
+        var jsPDF = window.jspdf.jsPDF;
+        var doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+
+        var cliente = document.getElementById('v-cliente').value.trim() || '-';
+        var responsavel = document.getElementById('v-responsavel').value.trim() || '-';
+        var data = dataBR(document.getElementById('v-data').value);
+        var tipo = document.getElementById('v-tipo').value.trim() || '-';
+        var placa = document.getElementById('v-placa').value.trim().toUpperCase() || '-';
+        var cor = document.getElementById('v-cor').value.trim() || '-';
+
+        // Cabeçalho
+        doc.setFillColor(15, 43, 70);
+        doc.rect(0, 0, 210, 28, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(16);
+        doc.text('LAVA RÁPIDO O PAULINHO', 105, 12, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text('Lavagem em Geral e Higienização • Lista de Recebimento do Veículo', 105, 20, { align: 'center' });
+
+        // Dados do veículo e responsáveis
+        var y = 36;
+        doc.setTextColor(15, 23, 42);
+        doc.setDrawColor(203, 213, 225);
+        doc.rect(12, y - 5, 186, 22);
+        doc.setFontSize(9.5);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('CLIENTE: ', 16, y + 1); doc.setFont('helvetica', 'normal'); doc.text(cliente, 34, y + 1);
+        doc.setFont('helvetica', 'bold');
+        doc.text('RESPONSÁVEL: ', 108, y + 1); doc.setFont('helvetica', 'normal'); doc.text(responsavel, 136, y + 1);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('DATA: ', 16, y + 7); doc.setFont('helvetica', 'normal'); doc.text(data, 29, y + 7);
+        doc.setFont('helvetica', 'bold');
+        doc.text('PLACA: ', 108, y + 7); doc.setFont('helvetica', 'normal'); doc.text(placa, 123, y + 7);
+
+        doc.setFont('helvetica', 'bold');
+        doc.text('TIPO DE VEÍCULO: ', 16, y + 13); doc.setFont('helvetica', 'normal'); doc.text(tipo, 49, y + 13);
+        doc.setFont('helvetica', 'bold');
+        doc.text('COR: ', 108, y + 13); doc.setFont('helvetica', 'normal'); doc.text(cor, 119, y + 13);
+
+        y = 64;
+        var itens = coletarChecklist();
+        var grupoAtual = '';
+
+        for (var i = 0; i < itens.length; i++) {
+          var it = itens[i];
+          if (y > 272) { doc.addPage(); y = 18; }
+
+          if (it.grupo !== grupoAtual) {
+            grupoAtual = it.grupo;
+            doc.setFillColor(226, 232, 240);
+            doc.rect(12, y - 4, 186, 7, 'F');
+            doc.setTextColor(15, 43, 70);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            doc.text(grupoAtual, 15, y + 1);
+            y += 7;
+          }
+
+          doc.setFontSize(8.5);
+          doc.setTextColor(15, 23, 42);
+          doc.setFont('helvetica', 'bold');
+          doc.text(it.nome, 15, y);
+
+          if (it.alerta) doc.setTextColor(220, 38, 38);
+          else doc.setTextColor(22, 163, 74);
+          doc.text(it.status, 98, y);
+
+          doc.setTextColor(71, 85, 105);
+          doc.setFont('helvetica', 'normal');
+          var obsTxt = it.obs ? ('OBS: ' + it.obs) : '';
+          if (obsTxt) doc.text(doc.splitTextToSize(obsTxt, 56), 142, y);
+
+          doc.setDrawColor(241, 245, 249);
+          doc.line(12, y + 2, 198, y + 2);
+          y += obsTxt ? Math.max(6, doc.splitTextToSize(obsTxt, 56).length * 4 + 2) : 6;
+        }
+
+        // Fotos
+        if (fotos.length > 0) {
+          doc.addPage();
+          doc.setTextColor(15, 43, 70);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.text('REGISTRO FOTOGRÁFICO', 12, 16);
+
+          var fx = 12, fy = 22;
+          for (var f = 0; f < fotos.length; f++) {
+            if (fy + 74 > 282) { doc.addPage(); fy = 16; fx = 12; }
+            doc.addImage(fotos[f].data, 'JPEG', fx, fy, 88, 62);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(51, 65, 85);
+            doc.text(fotos[f].legenda || ('Foto ' + (f + 1)), fx, fy + 67);
+            if (fx === 12) { fx = 108; } else { fx = 12; fy += 74; }
+          }
+        }
+
+        var nomeArq = 'Vistoria_' + (placa !== '-' ? placa.replace(/[^A-Z0-9]/g, '') : 'Veiculo') + '.pdf';
+        var blob = doc.output('blob');
+        var file = new File([blob], nomeArq, { type: 'application/pdf' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            files: [file],
+            title: 'Vistoria - Lava Rápido O Paulinho',
+            text: 'Segue o relatório de vistoria do veículo (' + placa + ').'
+          }).then(function() {
+            aviso('PDF pronto para envio!');
+          }).catch(function() {
+            doc.save(nomeArq);
+            aviso('PDF baixado no aparelho!');
+          });
+        } else {
+          doc.save(nomeArq);
+          aviso('PDF baixado! Agora é só enviar no WhatsApp.');
+        }
+      } catch (err) {
+        aviso('Erro ao gerar PDF: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📄 Gerar PDF e Enviar';
+      }
+    }
+
+    document.getElementById('v-data').value = hojeISO();
+  </script>
+</body>
+</html>
